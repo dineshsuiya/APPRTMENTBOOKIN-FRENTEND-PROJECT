@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxStay - Premium Apartment Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom CSS for elements that need more precise styling */
+        .hero-image {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .amenity-icon {
+            transition: all 0.3s ease;
+        }
+        
+        .amenity-icon:hover {
+            transform: scale(1.1);
+            color: #3b82f6;
+        }
+        
+        #bookingModal {
+            transition: all 0.3s ease;
+        }
+        
+        .modal-open {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-closed {
+            opacity: 0;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body class="font-sans bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-building text-blue-500 text-2xl mr-2"></i>
+                        <span class="text-xl font-bold text-blue-600">LuxStay</span>
+                    </div>
+                    <div class="hidden md:ml-6 md:flex md:space-x-8">
+                        <a href="#" class="border-blue-500 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Home</a>
+                        <a href="#properties" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Properties</a>
+                        <a href="#amenities" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Amenities</a>
+                        <a href="#testimonials" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Testimonials</a>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center">
+                    <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-300">
+                        <i class="fas fa-user mr-2"></i>Sign In
+                    </button>
+                </div>
+                <div class="-mr-2 flex items-center md:hidden">
+                    <button type="button" id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500">
+                        <span class="sr-only">Open main menu</span>
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div class="hidden md:hidden" id="mobile-menu">
+            <div class="pt-2 pb-3 space-y-1">
+                <a href="#" class="bg-blue-50 border-blue-500 text-blue-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Home</a>
+                <a href="#properties" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Properties</a>
+                <a href="#amenities" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Amenities</a>
+                <a href="#testimonials" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Testimonials</a>
+                <div class="mt-4 pl-3">
+                    <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium w-full transition duration-300">
+                        <i class="fas fa-user mr-2"></i>Sign In
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-image h-screen flex items-center justify-center text-white">
+        <div class="text-center px-4">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6">Find Your Perfect Stay</h1>
+            <p class="text-xl md:text-2xl mb-8">Premium apartments in the best locations worldwide</p>
+            
+            <div class="max-w-4xl mx-auto bg-white bg-opacity-90 rounded-lg shadow-xl p-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="col-span-1 md:col-span-2">
+                        <label for="location" class="block text-sm font-medium text-gray-700 text-left mb-1">Location</label>
+                        <div class="relative">
+                            <input type="text" id="location" placeholder="Where are you going?" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                            <i class="fas fa-map-marker-alt absolute right-3 top-3 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="check-in" class="block text-sm font-medium text-gray-700 text-left mb-1">Check In</label>
+                        <input type="date" id="check-in" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="check-out" class="block text-sm font-medium text-gray-700 text-left mb-1">Check Out</label>
+                        <input type="date" id="check-out" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+                <button class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-md font-medium transition duration-300">
+                    <i class="fas fa-search mr-2"></i>Search Apartments
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Properties -->
+    <section id="properties" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">Featured Properties</h2>
+                <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">Discover our most popular apartments</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Property Card 1 -->
+                <div class="property-card bg-white rounded-lg overflow-hidden shadow-md transition duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Modern Apartment" class="w-full h-64 object-cover">
+                        <div class="absolute top-3 right-3 bg-white rounded-full p-2 shadow-md">
+                            <i class="far fa-heart text-gray-400 hover:text-red-500 cursor-pointer"></i>
+                        </div>
+                        <div class="absolute bottom-3 left-3 bg-blue-500 text-white px-2 py-1 rounded-md text-sm font-medium">
+                            Featured
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">Modern Downtown Loft</h3>
+                                <p class="text-gray-500 mt-1"><i class="fas fa-map-marker-alt mr-1"></i> New York, NY</p>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <span class="ml-1 font-medium">4.9</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 flex items-center text-gray-600">
+                            <div class="flex items-center mr-4">
+                                <i class="fas fa-bed mr-2"></i>
+                                <span>2 Beds</span>
+                            </div>
+                            <div class="flex items-center mr-4">
+                                <i class="fas fa-bath mr-2"></i>
+                                <span>1 Bath</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-ruler-combined mr-2"></i>
+                                <span>850 sqft</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 flex justify-between items-center">
+                            <div>
+                                <p class="text-gray-500 text-sm">Starting from</p>
+                                <p class="text-2xl font-bold text-blue-600">$120<span class="text-base font-normal text-gray-500">/night</span></p>
+                            </div>
+                            <button class="book-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-300" data-id="1">
+                                Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Property Card 2 -->
+                <div class="property-card bg-white rounded-lg overflow-hidden shadow-md transition duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Luxury Penthouse" class="w-full h-64 object-cover">
+                        <div class="absolute top-3 right-3 bg-white rounded-full p-2 shadow-md">
+                            <i class="far fa-heart text-gray-400 hover:text-red-500 cursor-pointer"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">Luxury Beachfront Penthouse</h3>
+                                <p class="text-gray-500 mt-1"><i class="fas fa-map-marker-alt mr-1"></i> Miami, FL</p>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <span class="ml-1 font-medium">4.8</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 flex items-center text-gray-600">
+                            <div class="flex items-center mr-4">
+                                <i class="fas fa-bed mr-2"></i>
+                                <span>3 Beds</span>
+                            </div>
+                            <div class="flex items-center mr-4">
+                                <i class="fas fa-bath mr-2"></i>
+                                <span>2 Baths</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-ruler-combined mr-2"></i>
+                                <span>1200 sqft</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 flex justify-between items-center">
+                            <div>
+                                <p class="text-gray-500 text-sm">Starting from</p>
+                                <p class="text-2xl font-bold text-blue-600">$250<span class="text-base font-normal text-gray-500">/night</span></p>
+                            </div>
+                            <button class="book-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-300" data-id="2">
+                                Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Property Card 3 -->
+                <div class="property-card bg-white rounded-lg overflow-hidden shadow-md transition duration-300">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Cozy Studio" class="w-full h-64 object-cover">
+                        <div class="absolute top-3 right-3 bg-white rounded-full p-2 shadow-md">
+                            <i class="far fa-heart text-gray-400 hover:text-red-500 cursor-pointer"></i>
+                        </div>
+                        <div class="absolute bottom-3 left-3 bg-green-500 text-white px-2 py-1 rounded-md text-sm font-medium">
+                            Discount
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">Cozy City Center Studio</h3>
+                                <p class="text-gray-500 mt-1"><i class="fas fa-map-marker-alt mr-1"></i> Chicago, IL</p>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <span class="ml-1 font-medium">4.7</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 flex items-center text-gray-600">
+                            <div class="flex items-center mr-4">
+                                <i class="fas fa-bed mr-2"></i>
+                                <span>1 Bed</span>
+                            </div>
+                            <div class="flex items-center mr-4">
+                                <i class="fas fa-bath mr-2"></i>
+                                <span>1 Bath</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-ruler-combined mr-2"></i>
+                                <span>450 sqft</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 flex justify-between items-center">
+                            <div>
+                                <p class="text-gray-500 text-sm">Starting from</p>
+                                <p class="text-2xl font-bold text-blue-600">$85<span class="text-base font-normal text-gray-500">/night</span></p>
+                            </div>
+                            <button class="book-btn bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-300" data-id="3">
+                                Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <button class="border border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white px-6 py-3 rounded-md font-medium transition duration-300">
+                    View All Properties
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Amenities Section -->
+    <section id="amenities" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">Premium Amenities</h2>
+                <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">Everything you need for a comfortable stay</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center p-6 bg-white rounded-lg shadow-sm hover:shadow-md transition duration-300">
+                    <div class="amenity-icon mx-auto flex items-center justify-center bg-blue-50 w-16 h-16 rounded-full mb-4 text-blue-500 text-2xl">
+                        <i class="fas fa-wifi"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">High-Speed WiFi</h3>
+                    <p class="text-gray-500">Fast and reliable internet connection</p>
+                </div>
+                
+                <div class="text-center p-6 bg-white rounded-lg shadow-sm hover:shadow-md transition duration-300">
+                    <div class="amenity-icon mx-auto flex items-center justify-center bg-blue-50 w-16 h-16 rounded-full mb-4 text-blue-500 text-2xl">
+                        <i class="fas fa-swimming-pool"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Swimming Pool</h3>
+                    <p class="text-gray-500">Relaxing pool available in most properties</p>
+                </div>
+                
+                <div class="text-center p-6 bg-white rounded-lg shadow-sm hover:shadow-md transition duration-300">
+                    <div class="amenity-icon mx-auto flex items-center justify-center bg-blue-50 w-16 h-16 rounded-full mb-4 text-blue-500 text-2xl">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Fitness Center</h3>
+                    <p class="text-gray-500">Stay fit during your stay</p>
+                </div>
+                
+                <div class="text-center p-6 bg-white rounded-lg shadow-sm hover:shadow-md transition duration-300">
+                    <div class="amenity-icon mx-auto flex items-center justify-center bg-blue-50 w-16 h-16 rounded-full mb-4 text-blue-500 text-2xl">
+                        <i class="fas fa-parking"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Free Parking</h3>
+                    <p class="text-gray-500">Secure parking space included</p>
+                </div>
+                
+                <div class="text-center p-6 bg-white rounded-lg shadow-sm hover:shadow-md transition duration-300">
+                    <div class="amenity-icon mx-auto flex items-center justify-center bg-blue-50 w-16 h-16 rounded-full mb-4 text-blue-500 text-2xl">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Fully Equipped Kitchen</h3>
+                    <p class="text-gray-500">Cook your own meals with ease</p>
+                </div>
+                
+                <div class="text-center p-6 bg-white rounded-lg shadow-sm hover:shadow-md transition duration-300">
+                    <div class="amenity-icon mx-auto flex items-center justify-center bg-blue-50 w-16 h-16 rounded-full mb-4 text-blue-500 text-2xl">
+                        <i class="fas fa-tv"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Smart TV</h3>
+                    <p class="text-gray-500">Stream your favorite shows</p>
+                </div>
+                
+                <div class="text-center p-6 bg-white rounded-lg shadow-sm hover:shadow-md transition duration-300">
+                    <div class="amenity-icon mx-auto flex items-center justify-center bg-blue-50 w-16 h-16 rounded-full mb-4 text-blue-500 text-2xl">
+                        <i class="fas fa-concierge-bell"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">24/7 Concierge</h3>
+                    <p class="text-gray-500">Always available to assist you</p>
+                </div>
+                
+                <div class="text-center p-6 bg-white rounded-lg shadow-sm hover:shadow-md transition duration-300">
+                    <div class="amenity-icon mx-auto flex items-center justify-center bg-blue-50 w-16 h-16 rounded-full mb-4 text-blue-500 text-2xl">
+                        <i class="fas fa-hot-tub"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Hot Tub</h3>
+                    <p class="text-gray-500">Available in select properties</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">What Our Guests Say</h2>
+                <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">Hear from our satisfied customers</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-gray-50 p-8 rounded-lg shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <div class="flex-shrink-0">
+                            <img class="h-12 w-12 rounded-full" src="https://randomuser.me/api/portraits/women/32.jpg" alt="Sarah Johnson">
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="text-lg font-medium text-gray-900">Sarah Johnson</h4>
+                            <div class="flex mt-1">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 italic">"The apartment was even better than the photos! The location was perfect and the amenities were top-notch. Will definitely book again for my next trip."</p>
+                </div>
+                
+                <div class="bg-gray-50 p-8 rounded-lg shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <div class="flex-shrink-0">
+                            <img class="h-12 w-12 rounded-full" src="https://randomuser.me/api/portraits/men/43.jpg" alt="Michael Chen">
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="text-lg font-medium text-gray-900">Michael Chen</h4>
+                            <div class="flex mt-1">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 italic">"Excellent service from start to finish. The apartment was clean, modern, and had everything we needed. The check-in process was seamless."</p>
+                </div>
+                
+                <div class="bg-gray-50 p-8 rounded-lg shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <div class="flex-shrink-0">
+                            <img class="h-12 w-12 rounded-full" src="https://randomuser.me/api/portraits/women/68.jpg" alt="Emily Rodriguez">
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="text-lg font-medium text-gray-900">Emily Rodriguez</h4>
+                            <div class="flex mt-1">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star-half-alt text-yellow-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 italic">"Great experience overall. The apartment was spacious and comfortable. The only minor issue was slow WiFi, but everything else was perfect."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-16 bg-blue-600 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl font-extrabold mb-6">Ready for Your Next Getaway?</h2>
+            <p class="text-xl mb-8 max-w-3xl mx-auto">Join thousands of happy guests who've found their perfect stay with LuxStay.</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button class="bg-white text-blue-600 hover:bg-gray-100 px-6 py-3 rounded-md font-medium transition duration-300">
+                    Browse Properties
+                </button>
+                <button class="border border-white text-white hover:bg-white hover:text-blue-600 px-6 py-3 rounded-md font-medium transition duration-300">
+                    Contact Us
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-12 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-bold mb-4">LuxStay</h3>
+                    <p class="text-gray-400">Premium apartment rentals in the best locations worldwide. Book your perfect stay with us today.</p>
+                    <div class="mt-4 flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Home</a></li>
+                        <li><a href="#properties" class="text-gray-400 hover:text-white">Properties</a></li>
+                        <li><a href="#amenities" class="text-gray-400 hover:text-white">Amenities</a></li>
+                        <li><a href="#testimonials" class="text-gray-400 hover:text-white">Testimonials</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">About Us</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Support</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">FAQs</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Contact Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Privacy Policy</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Terms of Service</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Cancellation Policy</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Newsletter</h3>
+                    <p class="text-gray-400 mb-4">Subscribe to get special offers and updates.</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Your email" class="px-4 py-2 w-full rounded-l-md focus:outline-none text-gray-900">
+                        <button class="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-r-md">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm">© 2023 LuxStay. All rights reserved.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-400 hover:text-white text-sm">Privacy Policy</a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm">Terms of Service</a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm">Sitemap</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal-closed fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+            </div>
+            
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4" id="modalTitle">Book Your Stay</h3>
+                            
+                            <div class="mt-2">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label for="modalCheckIn" class="block text-sm font-medium text-gray-700">Check In</label>
+                                        <input type="date" id="modalCheckIn" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label for="modalCheckOut" class="block text-sm font-medium text-gray-700">Check Out</label>
+                                        <input type="date" id="modalCheckOut" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="modalGuests" class="block text-sm font-medium text-gray-700">Number of Guests</label>
+                                    <select id="modalGuests" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                        <option value="1">1 Guest</option>
+                                        <option value="2">2 Guests</option>
+                                        <option value="3">3 Guests</option>
+                                        <option value="4">4 Guests</option>
+                                        <option value="5">5+ Guests</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="modalSpecialRequests" class="block text-sm font-medium text-gray-700">Special Requests</label>
+                                    <textarea id="modalSpecialRequests" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Any special requirements?"></textarea>
+                                </div>
+                                
+                                <div class="bg-blue-50 p-4 rounded-md mb-4">
+                                    <h4 class="font-medium text-blue-800 mb-2">Booking Summary</h4>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-600">Property:</span>
+                                        <span class="font-medium" id="modalPropertyName">Modern Downtown Loft</span>
+                                    </div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-600">Price per night:</span>
+                                        <span class="font-medium" id="modalPropertyPrice">$120</span>
+                                    </div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-600">Nights:</span>
+                                        <span class="font-medium" id="modalNights">0</span>
+                                    </div>
+                                    <div class="border-t border-gray-200 my-2"></div>
+                                    <div class="flex justify-between font-bold text-lg">
+                                        <span>Total:</span>
+                                        <span id="modalTotalPrice">$0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" id="confirmBookingBtn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
+                        Confirm Booking
+                    </button>
+                    <button type="button" id="cancelBookingBtn" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuButton.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            if (isHidden) {
+                mobileMenu.classList.remove('hidden');
+            } else {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+        
+        // Property data
+        const properties = {
+            1: {
+                name: 'Modern Downtown Loft',
+                price: 120,
+                location: 'New York, NY',
+                beds: 2,
+                baths: 1,
+                size: 850,
+                rating: 4.9
+            },
+            2: {
+                name: 'Luxury Beachfront Penthouse',
+                price: 250,
+                location: 'Miami, FL',
+                beds: 3,
+                baths: 2,
+                size: 1200,
+                rating: 4.8
+            },
+            3: {
+                name: 'Cozy City Center Studio',
+                price: 85,
+                location: 'Chicago, IL',
+                beds: 1,
+                baths: 1,
+                size: 450,
+                rating: 4.7
+            }
+        };
+        
+        // Booking modal functionality
+        const bookingModal = document.getElementById('bookingModal');
+        const bookButtons = document.querySelectorAll('.book-btn');
+        const cancelBookingBtn = document.getElementById('cancelBookingBtn');
+        const modalPropertyName = document.getElementById('modalPropertyName');
+        const modalPropertyPrice = document.getElementById('modalPropertyPrice');
+        const modalCheckIn = document.getElementById('modalCheckIn');
+        const modalCheckOut = document.getElementById('modalCheckOut');
+        const modalNights = document.getElementById('modalNights');
+        const modalTotalPrice = document.getElementById('modalTotalPrice');
+        const confirmBookingBtn = document.getElementById('confirmBookingBtn');
+        
+        let currentPropertyId = null;
+        
+        // Set today's date as default check-in and tomorrow as check-out
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        modalCheckIn.valueAsDate = today;
+        modalCheckOut.valueAsDate = tomorrow;
+        
+        // Calculate nights and total price when dates change
+        modalCheckIn.addEventListener('change', calculateBookingDetails);
+        modalCheckOut.addEventListener('change', calculateBookingDetails);
+        
+        function calculateBookingDetails() {
+            if (!currentPropertyId) return;
+            
+            const checkInDate = new Date(modalCheckIn.value);
+            const checkOutDate = new Date(modalCheckOut.value);
+            
+            // Ensure check-out is after check-in
+            if (checkOutDate <= checkInDate) {
+                const nextDay = new Date(checkInDate);
+                nextDay.setDate(nextDay.getDate() + 1);
+                modalCheckOut.valueAsDate = nextDay;
+                return;
+            }
+            
+            const timeDiff = checkOutDate - checkInDate;
+            const nights = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+            const pricePerNight = properties[currentPropertyId].price;
+            const totalPrice = nights * pricePerNight;
+            
+            modalNights.textContent = nights;
+            modalTotalPrice.textContent = `$${totalPrice}`;
+        }
+        
+        // Open modal when book button is clicked
+        bookButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                currentPropertyId = button.getAttribute('data-id');
+                const property = properties[currentPropertyId];
+                
+                modalPropertyName.textContent = property.name;
+                modalPropertyPrice.textContent = `$${property.price}`;
+                
+                // Reset dates
+                modalCheckIn.valueAsDate = today;
+                modalCheckOut.valueAsDate = tomorrow;
+                
+                calculateBookingDetails();
+                
+                bookingModal.classList.remove('modal-closed');
+                bookingModal.classList.add('modal-open');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+        
+        // Close modal
+        cancelBookingBtn.addEventListener('click', closeModal);
+        
+        function closeModal() {
+            bookingModal.classList.remove('modal-open');
+            bookingModal.classList.add('modal-closed');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Confirm booking
+        confirmBookingBtn.addEventListener('click', () => {
+            alert(`Booking confirmed for ${properties[currentPropertyId].name}! Total: ${modalTotalPrice.textContent}`);
+            closeModal();
+        });
+        
+        // Close modal when clicking outside
+        bookingModal.addEventListener('click', (e) => {
+            if (e.target === bookingModal) {
+                closeModal();
+            }
+        });
+        
+        // Favorite button functionality
+        const favoriteButtons = document.querySelectorAll('.fa-heart');
+        favoriteButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (button.classList.contains('far')) {
+                    button.classList.remove('far');
+                    button.classList.add('fas', 'text-red-500');
+                } else {
+                    button.classList.remove('fas', 'text-red-500');
+                    button.classList.add('far');
+                }
+            });
+        });
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                    
+                    // Close mobile menu if open
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
